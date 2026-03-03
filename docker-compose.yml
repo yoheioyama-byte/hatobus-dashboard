@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hatobus_postgres
+    environment:
+      POSTGRES_DB: hatobus
+      POSTGRES_USER: hatobus
+      POSTGRES_PASSWORD: hatobus_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hatobus -d hatobus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: ./app
+    container_name: hatobus_app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: hatobus
+      DB_USER: hatobus
+      DB_PASSWORD: hatobus_pass
+      DATA_DIR: /data
+    ports:
+      - "8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./app:/app
+      - ./data:/data
+
+volumes:
+  postgres_data:

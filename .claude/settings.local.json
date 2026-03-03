@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l /c/Users/yohei/hatobus-data-prototype/app/etl/*.py /c/Users/yohei/hatobus-data-prototype/app/dashboard/*.py)",
+      "Bash(docker --version)",
+      "Bash(docker compose version)",
+      "Bash(cmd.exe /c \"docker --version && docker compose version\")",
+      "Bash(docker compose -f /c/Users/yohei/hatobus-data-prototype/docker-compose.yml ps)",
+      "Bash(docker compose up --build -d)",
+      "Bash(docker compose restart app)"
+    ]
+  }
+}
