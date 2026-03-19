@@ -2,7 +2,6 @@
 DAM Portal - Gallery & Search page  (KOKUYO brand)
 """
 
-import base64
 import streamlit as st
 from utils.data import get_assets, SYNONYMS
 
@@ -17,7 +16,7 @@ if not st.session_state.get("authenticated"):
     st.warning("ログインが必要です")
     st.stop()
 
-user = st.session_state.user
+user   = st.session_state.user
 assets = get_assets()
 
 # ─── KOKUYO Brand CSS ─────────────────────────────────────────────────────────
@@ -30,35 +29,22 @@ html, body, [class*="css"] {
     color: #3a3a3a;
     background: #f5f5f5;
 }
-
-/* Sidebar */
 [data-testid="stSidebar"] {
     background: #fff !important;
     border-right: 1px solid #e5e5e5;
 }
-[data-testid="stSidebar"] .stButton > button {
-    border-radius: 2px !important;
-    border: 1px solid #d0d0d0 !important;
-    color: #3a3a3a !important;
-    font-size: 0.82rem;
-}
-
-/* Primary button */
 div.stButton > button[kind="primary"],
-div.stDownloadButton > button {
+div.stDownloadButton > button,
+div.stLinkButton > a {
     background-color: #0170B9 !important;
     border: none !important;
     color: #fff !important;
     border-radius: 2px !important;
     font-weight: 600;
     letter-spacing: 0.04em;
+    text-decoration: none !important;
 }
-div.stButton > button[kind="primary"]:hover,
-div.stDownloadButton > button:hover {
-    background-color: #015ea0 !important;
-}
-
-/* Multiselect pills */
+div.stButton > button[kind="primary"]:hover { background-color: #015ea0 !important; }
 span[data-baseweb="tag"] {
     background-color: #e8f3fb !important;
     color: #0170B9 !important;
@@ -66,59 +52,28 @@ span[data-baseweb="tag"] {
 }
 
 /* Tag badges */
-.kk-tag {
-    display: inline-block;
-    background: #e8f3fb;
-    color: #0170B9;
-    border-radius: 2px;
-    padding: 1px 8px;
-    font-size: 0.68rem;
-    margin: 1px 2px 1px 0;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-}
-.kk-tag-ai {
-    background: #fff3e0;
-    color: #b85c00;
-}
-.kk-tag-restrict {
-    background: #fdecea;
-    color: #b71c1c;
-}
+.kk-tag        { display:inline-block; background:#e8f3fb; color:#0170B9;
+                 border-radius:2px; padding:1px 8px; font-size:0.68rem;
+                 margin:1px 2px 1px 0; font-weight:500; }
+.kk-tag-ai     { background:#fff3e0; color:#b85c00; }
+.kk-tag-restrict { background:#fdecea; color:#b71c1c; }
 
-/* Asset card */
-.kk-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 0;
-    overflow: hidden;
-    margin-bottom: 12px;
-}
-.kk-card:hover { border-color: #0170B9; }
-.kk-card-meta { padding: 8px 10px 10px; }
-.kk-card-id   { font-size:0.68rem; color:#aaa; margin-bottom:2px; font-family:monospace; }
-.kk-card-title{ font-size:0.82rem; font-weight:600; color:#111; margin-bottom:4px;
+/* Card */
+.kk-card       { background:#fff; border:1px solid #e5e5e5; border-radius:0;
+                 overflow:hidden; margin-bottom:12px; transition:border-color .15s; }
+.kk-card:hover { border-color:#0170B9; }
+.kk-card img   { width:100%; display:block; object-fit:cover; aspect-ratio:4/3; }
+.kk-card-meta  { padding:8px 10px 10px; }
+.kk-card-id    { font-size:0.68rem; color:#aaa; margin-bottom:2px; font-family:monospace; }
+.kk-card-title { font-size:0.82rem; font-weight:600; color:#111; margin-bottom:4px;
                  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.kk-card-stat { font-size:0.7rem; color:#888; margin-top:4px; }
+.kk-card-stat  { font-size:0.7rem; color:#888; margin-top:4px; }
 
-/* Section divider */
-.kk-divider {
-    border: none;
-    border-top: 2px solid #0170B9;
-    margin: 0.5rem 0 1rem;
-    width: 2.5rem;
-}
-
-/* Info banner */
-.kk-info {
-    background: #e8f3fb;
-    border-left: 3px solid #0170B9;
-    padding: 0.6rem 1rem;
-    font-size: 0.82rem;
-    color: #1a1a2e;
-    border-radius: 0 2px 2px 0;
-    margin-bottom: 0.8rem;
-}
+.kk-divider    { border:none; border-top:2px solid #0170B9;
+                 margin:0.3rem 0 1rem; width:2.5rem; }
+.kk-info       { background:#e8f3fb; border-left:3px solid #0170B9;
+                 padding:0.6rem 1rem; font-size:0.82rem; color:#1a1a2e;
+                 border-radius:0 2px 2px 0; margin-bottom:0.8rem; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -132,7 +87,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ─── Sidebar nav ──────────────────────────────────────────────────────────────
+# ─── Sidebar ──────────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown(f"""
     <div style='padding:0.5rem 0 0.8rem;'>
@@ -157,7 +112,7 @@ st.markdown("""
 <hr class='kk-divider'>
 """, unsafe_allow_html=True)
 
-# ─── Search & Filter bar ──────────────────────────────────────────────────────
+# ─── Search & Filter ──────────────────────────────────────────────────────────
 col_search, col_sort = st.columns([4, 1])
 with col_search:
     query = st.text_input("キーワード検索", placeholder="例：ソファ、ナチュラル、オフィス …",
@@ -178,27 +133,23 @@ with col_fmt:
 
 # ─── Synonym expansion ────────────────────────────────────────────────────────
 expanded_keywords: list[str] = []
-synonym_info: str = ""
+synonym_info = ""
 if query:
-    base_kws = [q.strip() for q in query.split() if q.strip()]
-    for kw in base_kws:
+    for kw in [q.strip() for q in query.split() if q.strip()]:
         expanded_keywords.append(kw)
         for canonical, syns in SYNONYMS.items():
             if kw in syns or kw == canonical:
                 for s in ([canonical] + syns):
                     if s not in expanded_keywords:
                         expanded_keywords.append(s)
-    if len(expanded_keywords) > len(base_kws):
+    if len(expanded_keywords) > len([q.strip() for q in query.split() if q.strip()]):
         synonym_info = "、".join(expanded_keywords)
 
 if synonym_info:
-    st.markdown(f"""
-    <div class='kk-info'>
-    🔄 シノニム展開中：<b>{synonym_info}</b>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(f"<div class='kk-info'>🔄 シノニム展開中：<b>{synonym_info}</b></div>",
+                unsafe_allow_html=True)
 
-# ─── Filtering ────────────────────────────────────────────────────────────────
+# ─── Filter & Sort ────────────────────────────────────────────────────────────
 filtered = assets
 if sel_restricted:
     filtered = [a for a in filtered if not a["restricted"]]
@@ -207,10 +158,9 @@ if sel_cats:
 if sel_tags:
     filtered = [a for a in filtered if any(t in a["tags"] for t in sel_tags)]
 if expanded_keywords:
-    def matches(a: dict) -> bool:
-        haystack = (a["title"] + " " + a["category"] + " " +
-                    " ".join(a["tags"]) + " " + a["item"]).lower()
-        return any(kw.lower() in haystack for kw in expanded_keywords)
+    def matches(a):
+        h = (a["title"] + a["category"] + " ".join(a["tags"]) + a["item"]).lower()
+        return any(kw.lower() in h for kw in expanded_keywords)
     filtered = [a for a in filtered if matches(a)]
 
 if sort_by == "ダウンロード数":
@@ -220,7 +170,7 @@ elif sort_by == "閲覧数":
 else:
     filtered = sorted(filtered, key=lambda a: a["upload_date"], reverse=True)
 
-# ─── Result summary ───────────────────────────────────────────────────────────
+# ─── Result count ─────────────────────────────────────────────────────────────
 rc1, rc2 = st.columns([3, 1])
 with rc1:
     st.caption(f"**{len(filtered)} 件**の素材が見つかりました（全 {len(assets)} 件中）")
@@ -248,26 +198,28 @@ else:
     cols = st.columns(cols_n)
     for idx, asset in enumerate(filtered):
         with cols[idx % cols_n]:
-            b64 = asset["_b64"]
             restrict_badge = '<span class="kk-tag kk-tag-restrict">⚠ DL制限</span>' \
                 if asset["restricted"] else ""
             tag_html = "".join(
-                f'<span class="kk-tag kk-tag-ai">🤖 {t}</span>' for t in asset["tags"][:3]
+                f'<span class="kk-tag kk-tag-ai">🤖 {t}</span>'
+                for t in asset["tags"][:3]
             )
-            card_html = f"""
+            st.markdown(f"""
             <div class="kk-card">
-              <img src="data:image/png;base64,{b64}" style="width:100%; display:block;"/>
+              <img src="{asset['img_url']}" loading="lazy"/>
               <div class="kk-card-meta">
                 <div class="kk-card-id">{asset['id']} · {asset['format']}</div>
                 <div class="kk-card-title">{asset['title']}</div>
                 <div>{tag_html}{restrict_badge}</div>
-                <div class="kk-card-stat">👁 {asset['views']} &nbsp; ⬇ {asset['downloads']} &nbsp; 📁 {asset['size_mb']} MB</div>
+                <div class="kk-card-stat">
+                  👁 {asset['views']} &nbsp; ⬇ {asset['downloads']} &nbsp; 📁 {asset['size_mb']} MB
+                </div>
               </div>
             </div>
-            """
-            st.markdown(card_html, unsafe_allow_html=True)
+            """, unsafe_allow_html=True)
 
             with st.expander("詳細・ダウンロード"):
+                st.image(asset["img_url_full"], use_container_width=True)
                 st.markdown(f"""
                 | 項目 | 内容 |
                 |------|------|
@@ -279,8 +231,7 @@ else:
                 | **解像度** | {asset['img_width']} × {asset['img_height']} px |
                 | **AIタグ信頼度** | {asset['ai_confidence']*100:.0f}% |
                 """)
-                tag_str = "　".join(f"`{t}`" for t in asset["tags"])
-                st.markdown(f"**タグ:** {tag_str}")
+                st.markdown("**タグ:** " + "　".join(f"`{t}`" for t in asset["tags"]))
 
                 if asset["restricted"]:
                     st.markdown("""
@@ -290,12 +241,8 @@ else:
                     </div>
                     """, unsafe_allow_html=True)
                 else:
-                    img_bytes = base64.b64decode(asset["_b64"])
-                    st.download_button(
-                        label="⬇️ ダウンロード",
-                        data=img_bytes,
-                        file_name=f"{asset['id']}.png",
-                        mime="image/png",
+                    st.link_button(
+                        "⬇️ ダウンロード（高解像度）",
+                        asset["img_url_full"],
                         use_container_width=True,
-                        type="primary",
                     )
