@@ -1,0 +1,10 @@
+version: "3.9"
+
+services:
+  dam-portal:
+    build: .
+    ports:
+      - "8502:8502"
+    volumes:
+      - ./app:/app
+    restart: unless-stopped

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "music-job-prototype",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js", "run", "dev", "--prefix", "C:\\Users\\yohei\\music-job-prototype"],
+      "port": 3001
+    },
+    {
+      "name": "dam-portal",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "streamlit", "run", "dam_portal/app/main.py", "--server.port=8502", "--server.address=0.0.0.0", "--server.headless=true"],
+      "port": 8502
+    }
+  ]
+}
