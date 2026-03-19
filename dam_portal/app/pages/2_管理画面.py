@@ -1,5 +1,5 @@
 """
-DAM Portal - Admin panel
+DAM Portal - Admin panel  (KOKUYO brand)
 """
 
 import random
@@ -18,6 +18,55 @@ st.set_page_config(
     layout="wide",
 )
 
+# ─── KOKUYO Brand CSS ─────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+#MainMenu, footer, header { visibility: hidden; }
+html, body, [class*="css"] {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+    color: #3a3a3a;
+    background: #f5f5f5;
+}
+[data-testid="stSidebar"] {
+    background: #fff !important;
+    border-right: 1px solid #e5e5e5;
+}
+div.stButton > button[kind="primary"] {
+    background-color: #0170B9 !important;
+    border: none !important;
+    color: #fff !important;
+    border-radius: 2px !important;
+    font-weight: 600;
+}
+div.stButton > button[kind="primary"]:hover { background-color: #015ea0 !important; }
+div.stTabs [data-baseweb="tab-list"] {
+    border-bottom: 2px solid #e5e5e5;
+    gap: 0;
+}
+div.stTabs [data-baseweb="tab"] {
+    border-radius: 0 !important;
+    font-size: 0.82rem;
+    padding: 0.5rem 1.2rem;
+    color: #666;
+}
+div.stTabs [aria-selected="true"] {
+    background: transparent !important;
+    color: #0170B9 !important;
+    border-bottom: 2px solid #0170B9 !important;
+    font-weight: 600;
+}
+span[data-baseweb="tag"] {
+    background-color: #e8f3fb !important;
+    color: #0170B9 !important;
+    border-radius: 2px !important;
+}
+.kk-divider {
+    border: none; border-top: 2px solid #0170B9;
+    margin: 0.3rem 0 1rem; width: 2.5rem;
+}
+</style>
+""", unsafe_allow_html=True)
+
 # ─── Auth guard (admin only) ──────────────────────────────────────────────────
 if not st.session_state.get("authenticated"):
     st.warning("ログインが必要です")
@@ -30,12 +79,27 @@ if user["role"] != "admin":
 
 assets = get_assets()
 
+# ─── Top bar ──────────────────────────────────────────────────────────────────
+st.markdown("""
+<div style='background:#0170B9; padding:0.6rem 1.2rem; margin:-4rem -4rem 1.5rem -4rem;
+            display:flex; align-items:center; gap:1.2rem;'>
+  <span style='color:#fff; font-size:1.1rem; font-weight:700; letter-spacing:0.12em;'>KOKUYO</span>
+  <span style='color:rgba(255,255,255,0.5); font-size:0.75rem;'>|</span>
+  <span style='color:rgba(255,255,255,0.9); font-size:0.82rem;'>DAM Portal — 管理画面</span>
+</div>
+""", unsafe_allow_html=True)
+
 # ─── Sidebar nav ──────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("**🗂️ DAMポータル**")
-    st.caption(f"ログイン中: {user['company']}")
+    st.markdown(f"""
+    <div style='padding:0.5rem 0 0.8rem;'>
+      <div style='font-size:0.7rem; color:#0170B9; font-weight:700;
+                  letter-spacing:0.12em; text-transform:uppercase;'>KOKUYO DAM Portal</div>
+      <div style='font-size:0.75rem; color:#888; margin-top:2px;'>{user['company']}</div>
+    </div>
+    """, unsafe_allow_html=True)
     st.divider()
-    st.page_link("pages/1_ギャラリー.py", label="📷 ギャラリー")
+    st.page_link("pages/1_ギャラリー.py", label="📷 素材ギャラリー")
     st.page_link("pages/2_管理画面.py", label="⚙️ 管理画面")
     st.divider()
     if st.button("ログアウト", use_container_width=True):
@@ -43,8 +107,11 @@ with st.sidebar:
         st.session_state.user = None
         st.switch_page("main.py")
 
-# ─── Tabs ─────────────────────────────────────────────────────────────────────
-st.markdown("## ⚙️ 管理画面")
+# ─── Page heading ─────────────────────────────────────────────────────────────
+st.markdown("""
+<h2 style='font-size:1.4rem; font-weight:700; color:#111; margin-bottom:2px;'>管理画面</h2>
+<hr class='kk-divider'>
+""", unsafe_allow_html=True)
 tabs = st.tabs(["📊 ダッシュボード", "🗃️ アセット管理", "🤖 AIタグ確認", "⬆️ アップロード",
                 "👥 権限管理", "🔍 検索分析"])
 
@@ -76,10 +143,12 @@ with tabs[0]:
         fig = px.bar(
             x=list(cat_counts.keys()), y=list(cat_counts.values()),
             labels={"x": "カテゴリ", "y": "件数"},
-            color=list(cat_counts.keys()),
-            color_discrete_sequence=px.colors.qualitative.Pastel,
+            color_discrete_sequence=["#0170B9", "#3393cc", "#66b0de", "#99ccea",
+                                     "#cce5f5", "#e8f3fb", "#015ea0"],
         )
-        fig.update_layout(showlegend=False, height=300, margin=dict(t=10, b=10))
+        fig.update_layout(showlegend=False, height=300, margin=dict(t=10, b=10),
+                          plot_bgcolor="#fff", paper_bgcolor="#fff",
+                          font=dict(family="Noto Sans JP, sans-serif", color="#3a3a3a"))
         st.plotly_chart(fig, use_container_width=True)
 
     with col_b:
@@ -87,8 +156,11 @@ with tabs[0]:
         dates = [datetime.today() - timedelta(days=i) for i in range(30, 0, -1)]
         dl_vals = [random.randint(5, 80) for _ in dates]
         df_dl = pd.DataFrame({"日付": dates, "ダウンロード数": dl_vals})
-        fig2 = px.line(df_dl, x="日付", y="ダウンロード数", markers=False)
-        fig2.update_layout(height=300, margin=dict(t=10, b=10))
+        fig2 = px.line(df_dl, x="日付", y="ダウンロード数", markers=False,
+                       color_discrete_sequence=["#0170B9"])
+        fig2.update_layout(height=300, margin=dict(t=10, b=10),
+                           plot_bgcolor="#fff", paper_bgcolor="#fff",
+                           font=dict(family="Noto Sans JP, sans-serif", color="#3a3a3a"))
         st.plotly_chart(fig2, use_container_width=True)
 
     col_c, col_d = st.columns(2)
@@ -101,9 +173,11 @@ with tabs[0]:
             names=list(fmt_counts.keys()),
             values=[round(v, 1) for v in fmt_counts.values()],
             hole=0.4,
-            color_discrete_sequence=px.colors.qualitative.Set2,
+            color_discrete_sequence=["#0170B9", "#3393cc", "#66b0de", "#cce5f5"],
         )
-        fig3.update_layout(height=280, margin=dict(t=10, b=10))
+        fig3.update_layout(height=280, margin=dict(t=10, b=10),
+                           paper_bgcolor="#fff",
+                           font=dict(family="Noto Sans JP, sans-serif", color="#3a3a3a"))
         st.plotly_chart(fig3, use_container_width=True)
 
     with col_d:
@@ -301,8 +375,11 @@ with tabs[5]:
         st.dataframe(kw_rank, use_container_width=True, hide_index=True)
     with sa2:
         fig_kw = px.bar(kw_rank, x="検索回数", y="キーワード", orientation="h",
-                        color="検索回数", color_continuous_scale="Blues")
-        fig_kw.update_layout(showlegend=False, height=320, margin=dict(t=10))
+                        color="検索回数",
+                        color_continuous_scale=[[0, "#cce5f5"], [0.5, "#3393cc"], [1, "#0170B9"]])
+        fig_kw.update_layout(showlegend=False, height=320, margin=dict(t=10),
+                             plot_bgcolor="#fff", paper_bgcolor="#fff",
+                             font=dict(family="Noto Sans JP, sans-serif", color="#3a3a3a"))
         st.plotly_chart(fig_kw, use_container_width=True)
 
     st.divider()
